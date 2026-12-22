@@ -38,6 +38,13 @@ function productCard(p) {
 }
 const productGrid = list => `<div class="products">${list.map(productCard).join('')}</div>`
 const resetLink = `<a class="text-link" href="#catalog">Сбросить фильтры ${icon('close',17)}</a>`
+function framePicker() {
+  const whole=document.body.classList.contains('whole-frame')
+  return `<div class="frame-picker" role="group" aria-label="Масштаб фотографий">
+    <button data-scale="wide" aria-pressed="${whole}">Весь кадр</button>
+    <button data-scale="close" aria-pressed="${!whole}">Крупнее</button>
+  </div>`
+}
 function emptyState(title,desc,action) {
   return `<div class="empty"><h2>${title}</h2><p>${desc}</p>${action}</div>`
 }
@@ -79,6 +86,12 @@ function catalogPage(params) {
     && (!style||collections[p.cat][1]===style)
     && (!wood||material(p).includes(wood)||material(p)==='Дуб или бук'&&wood==='Бук')
     && (!finish||p.colors.includes(Number(finish))))
+  const classic=series==='oak'&&list.some(p=>classicShots[p.id])
+  if(classic&&!sort){
+    const order=Object.keys(classicShots)
+    const rank=p=>classicShots[p.id]?order.indexOf(p.id):order.length
+    list.sort((a,b)=>rank(a)-rank(b))
+  }
   if (sort==='name') list.sort((a,b)=>a.name.localeCompare(b.name,'ru',{numeric:true}))
   if (sort==='asc'||sort==='desc') {
     const cost = p => p.price ? Number(p.price.replace(/\D/g,'')) * (sort==='desc'?-1:1) : Infinity
@@ -94,12 +107,15 @@ function catalogPage(params) {
     field('finish','Отделка',finishes,finish),
     field('sort','По умолчанию',{asc:'Сначала дешевле',desc:'Сначала дороже',name:'По названию'},sort)
   ]
-  return `<section class="wrap page catalog">
+  return `<section class="wrap page catalog${classic?' classic':''}">
     ${group||type?crumbs(['#catalog','Каталог'],title):crumbs('Каталог')}
     <div class="catalog-title"><h1>${title}</h1><span>Найдено моделей — ${list.length}</span></div>
     ${group?`<p>${group[3]}</p>`:''}
     <div class="filters">${filters.join('')}</div>
-    ${list.length&&(type||series||style||wood||finish||q)?`<div class="reset">${q?`<span>Поиск «${escapeHTML(q)}»</span>`:''}${resetLink}</div>`:''}
+    ${list.length&&(type||series||style||wood||finish||q)?`<div class="reset">
+      ${q?`<span>Поиск «${escapeHTML(q)}»</span>`:''}
+      ${classic?`<a class="text-link" href="#catalog">Сбросить ${icon('close',16)}</a>${framePicker()}`:resetLink}
+    </div>`:''}
     ${list.length?productGrid(list.slice(0,shown)):emptyState('Моделей не найдено','Измените один из параметров или посмотрите весь каталог.',resetLink)}
     <div class="pagination">${nextBatch(shown)}</div>
     </section>${contactStrip}`
@@ -115,7 +131,7 @@ function changeFilter(input) {
 }
 function galleryImage(pic, index) {
   return `<button class="zoom" data-zoom="${index}" aria-label="Увеличить фото — ${pic.label}">
-    <img alt="${pic.label}" src="${pic.src}" style="object-position:${pic.position||'center'}">
+    <img alt="${pic.label}" src="${pic.src}"${frameAttr(pic.frame)} style="object-position:${pic.position||'center'}">
     <span>${icon('expand',18)}</span></button>`
 }
 function galleryDisplay(p,n=0) {
@@ -145,8 +161,11 @@ function productPage(p) {
   const colors = colorOrder(p)
   const {wide}=cover(p)
   const related=ordered.filter(x=>x.cat===p.cat&&p!==x).slice(0,3)
-  return `<div class="wrap page product">
-    ${crumbs(['#catalog','Каталог'],['#catalog?'+(p.cat===typeOf(p)&&p.cat!=='entrance'?'type=':'series=')+p.cat,series],p.name)}
+  const path=crumbs(['#catalog','Каталог'],['#catalog?'+(p.cat===typeOf(p)&&p.cat!=='entrance'?'type=':'series=')+p.cat,series],p.name)
+  return `<div class="wrap page product${classicShots[p.id]?' classic':''}">
+    ${classicShots[p.id]?`<div class="product-path">${path}
+      <a class="back-series" href="#catalog?series=oak">${icon('back',16)} ${series}</a>
+      ${framePicker()}</div>`:path}
     <section class="detail">
       <div class="gallery-display ${wide?'landscape':''}">${galleryDisplay(p)}</div>
       <div class="options">

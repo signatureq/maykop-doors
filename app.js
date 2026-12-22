@@ -98,6 +98,10 @@ document.addEventListener('click',e=>{
   if(!button) return
   const d=button.dataset
   const p=currentProduct()
+  if(d.scale) {
+    document.body.classList.toggle('whole-frame',d.scale==='wide')
+    $$('[data-scale]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.scale===d.scale))
+  }
   if(d.panel) openPanel(d.panel)
   if('close' in d) button.closest('dialog').close()
   if('top' in d) scrollTo({top:0,behavior:reduceMotion.matches?'instant':'smooth'})

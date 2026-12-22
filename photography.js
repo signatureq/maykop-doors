@@ -73,11 +73,43 @@ const focalPoints = {
   'panels-1':47,'panels-2':49,'panels-3':43
 }
 const framing={'oak-1-2':100,'imperial-6-2':0}
+// Примерка по рисунку полотна. В архиве фотографии сгруппированы по
+// отделкам, без артикулов. Порядок моделей задаёт витрину Classic.
+const classicShots = {
+  'oak-1': ['Пшеница','Со стеклом','Орех с патиной','Прованс'],
+  'oak-12':['Прованс','Со стеклом','Орех с патиной','Дуб'],
+  'oak-8': ['Орех с патиной','Со стеклом','Прованс','Пшеница'],
+  'oak-7': ['Со стеклом'],
+  'oak-3': ['Дуб','Орех с патиной','Пшеница','Прованс'],
+  'oak-10':['Прованс','Со стеклом','Пшеница','Тёмный орех'],
+  'oak-9': ['Пшеница','Со стеклом','Прованс','Орех с патиной'],
+  'oak-13':['Дуб','Со стеклом','Орех с патиной','Прованс'],
+  'oak-6': ['Орех с патиной','Со стеклом','Дуб','Прованс'],
+  'oak-2': ['Прованс','Дуб','Пшеница','Тёмный орех'],
+  'oak-4': ['Орех с патиной','Со стеклом','Дуб','Прованс'],
+  'oak-11':['Тёмный орех','Со стеклом','Сращённый дуб','Прованс']
+}
+// Несколько исходников уже сняты ближе. Оставляем видимыми наличник и порог.
+const closerFrames = {
+  '6-0':'near','6-2':'near','6-3':'near','11-1':'near',
+  '1-1':'mid','6-1':'mid','8-1':'mid','9-0':'mid','9-2':'mid','9-3':'mid'
+}
+function classicShot(p,i) {
+  const key=p.id.slice(4)+'-'+i
+  const title=classicShots[p.id][i]
+  return {src:photo('classic-'+key),type:title==='Со стеклом'?'glass':'interior',
+    title,label:p.name+' · '+title,frame:closerFrames[key]||'room'}
+}
+const frameAttr = frame => frame ? ` data-classic="${frame}"` : ''
 function fullGallery(p) {
   const pics=sequence(p).map(([i,type])=>({
     src:door(p.id,i), type, title:views[type], label:p.name+' · '+views[type],
     position:(framing[p.id+'-'+i]??50)+'%'
   }))
+  if(classicShots[p.id]){
+    const shots=classicShots[p.id].map((_,i)=>classicShot(p,i))
+    return shots.length===1 ? [...shots,...pics.filter(pic=>pic.type!=='glass')] : shots
+  }
   if(p.id==='europea-7'||p.id==='laconium-4'){
     const s=slides.find(slide=>slide.item===p.id)
     pics.push({src:photo(s.image),type:'concept',position:s.position,title:'Визуализация',label:'Интерьерная визуализация · '+collections[p.cat][0]})
@@ -85,6 +117,7 @@ function fullGallery(p) {
   return pics
 }
 function cover(p) {
+  if(classicShots[p.id])return {...classicShot(p,0),wide:false,focus:50}
   const index=sequence(p)[0][0]
   const wide=['beech','standart','entrance','slats','panels'].includes(p.cat)
   const center=focalPoints[p.id]??(p.cat==='panels'?33:50)
@@ -92,6 +125,6 @@ function cover(p) {
   return {src:door(p.id,index),wide,focus}
 }
 function coverImg(p,loading='lazy') {
-  const {src,focus}=cover(p)
-  return `<img loading="${loading}" src="${src}" style="object-position:${focus}% 50%" alt="${p.name}">`
+  const {src,focus,frame}=cover(p)
+  return `<img loading="${loading}" src="${src}"${frameAttr(frame)} style="object-position:${focus}% 50%" alt="${p.name}">`
 }
