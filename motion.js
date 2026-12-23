@@ -109,6 +109,18 @@ function startCarousel(first) {
   if(!hero)return
   const abort=new AbortController()
   const {signal}=abort
+  // Готовим соседние интерьеры заранее, чтобы при свайпе не мелькало пустое поле.
+  const preload=()=>{
+    if(signal.aborted||navigator.connection?.saveData)return
+    for(const s of slides)if(s!==slides[slideIndex]){
+      const img=new Image()
+      img.fetchPriority='low'
+      img.src=photo(s.image)
+    }
+  }
+  const current=$('.hero-scene img',hero)
+  if(current.complete)preload()
+  else current.addEventListener('load',preload,{once:true,signal})
   carousel={hero,abort,inView:true}
   if(window.IntersectionObserver){
     carousel.visibility=new IntersectionObserver(([entry])=>{

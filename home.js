@@ -60,9 +60,9 @@ function slideInfo(s) {
   const product=productById(s.item)
   const partitions=s.series==='partitions'
   const url=s.link||(partitions?'#catalog?type=partitions':'#catalog?series='+s.series)
-  return `<article class="hero-copy${s.promo?' promo':''}">
+  return `<article class="hero-copy promo">
     <span class="ribbon">${s.promo||(partitions?'Раздвижные перегородки':'Коллекция '+collections[s.series][0])}</span>
-    <h1>${s.title.map(line=>`<span><b>${line}</b></span>`).join(' ')}</h1>
+    <h1 class="${s.title.length>1?'long-title':'short-title'}">${s.title.map(line=>`<span><b>${line}</b></span>`).join(' ')}</h1>
     <p>${s.copy}</p>
     <div class="hero-actions"><a class="btn" href="${url}">${s.action||(partitions?'Все перегородки':'Смотреть коллекцию')} ${icon('arrow',23)}</a>
       <a class="all-link" href="#catalog">Весь каталог</a></div>
@@ -73,7 +73,7 @@ function slideInfo(s) {
   </a>`
 }
 function scene(s) {
-  return `<a class="hero-scene scene-${s.image}${s.promo?' promo-scene':''}" aria-label="Открыть ${collections[s.series][0]}" href="${s.link||(s.series==='partitions'?'#catalog?type=partitions':'#catalog?series='+s.series)}" tabindex="-1">
+  return `<a class="hero-scene scene-${s.image}" aria-label="Открыть ${collections[s.series][0]}" href="${s.link||(s.series==='partitions'?'#catalog?type=partitions':'#catalog?series='+s.series)}" tabindex="-1">
     <img fetchpriority="high" src="${photo(s.image)}" style="object-position:${s.position}" alt="">
   </a>`
 }
