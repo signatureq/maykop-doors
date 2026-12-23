@@ -5,14 +5,14 @@ const parseRoute = (hash=lastHash) => {
 }
 const closeButton = `<button class="icon-btn close" data-close aria-label="Закрыть">${icon('close',25)}</button>`
 const currentProduct = () => productById(parseRoute().id)
-const selectedFinish = () => $('[data-color][aria-pressed=true]')?.getAttribute('data-color')
+const selectedFinish = () => $('.finishes [data-color][aria-pressed=true]')?.getAttribute('data-color')
 function consultPanel() {
   const p = currentProduct()
   const color = finishes[selectedFinish()]
   const subject = `Расчёт стоимости — ${p.name}, ${collections[p.cat][0]}`
   const body = `Здравствуйте! Прошу рассчитать стоимость модели «${p.name}» (${collections[p.cat][0]})${color?', отделка «'+color+'»':''}.\nГород: \nРазмеры проёма: \nКоличество: `
   return `<div class="consult">
-    ${coverImg(p,'eager')}<div><h3>${p.name}</h3><p>${collections[p.cat][0]}${color?' · '+color:''}</p></div>
+    ${color?`<div class="consult-finish">${finishVisual(p,+selectedFinish(),'consult')}</div>`:coverImg(p,'eager')}<div><h3>${p.name}</h3><p>${collections[p.cat][0]}${color?' · '+color:''}</p></div>
     </div><p>Для расчёта укажите город, количество и размеры проёмов. В черновике письма уже есть модель${color?' и выбранная отделка':''}.</p>
     <a class="btn" href="mailto:info@mkpdoors.ru?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}">Открыть письмо ${icon('up',17)}</a>
     <div class="contact-options">${hotline}${email}</div>`
@@ -120,14 +120,15 @@ document.addEventListener('click',e=>{
     $('[data-thumb="'+d.thumb+'"]').focus({preventScroll:true})
     for (const img of $$('.pictures img')) revealPhoto(img)
   }
-  if(d.zoom) openViewer(fullGallery(p),+d.zoom)
+  if(d.preview)openFitting(p,+d.preview)
+  else if(d.zoom) openViewer(fullGallery(p),+d.zoom)
   if(d.cert) openViewer(archive,+d.cert)
   if('more' in d) loadMore()
   if(d.view) showPhoto(viewIndex+(+d.view))
   if(d.color) selectColor(p,+d.color)
   if('sample' in d) {
     const order=colorOrder(p)
-    openViewer(order.map(n=>({src:finishPhoto(n),label:finishes[n]})),Math.max(0,order.indexOf(Number(selectedFinish()))))
+    openViewer(order.map(n=>({src:finishPhotos[p.id]?.[n]?.src||finishPhoto(n),label:finishes[n]})),Math.max(0,order.indexOf(Number(selectedFinish()))))
   }
   if(d.extra) {
     const ids=p.extras.filter(i=>accessories[i].type===accessories[d.extra].type)
@@ -207,6 +208,7 @@ function navigate(hash,{source,back=false,first=false}={}) {
   const draw=()=>{
     if(activeHash!==hash)return
     stopCarousel()
+    fitting.close()
     panel.close()
     viewer.close()
     lastHash=hash

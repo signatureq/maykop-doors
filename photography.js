@@ -91,8 +91,8 @@ const classicShots = {
 }
 // Несколько исходников уже сняты ближе. Оставляем видимыми наличник и порог.
 const closerFrames = {
-  '6-0':'near','6-2':'near','6-3':'near','11-1':'near',
-  '1-1':'mid','6-1':'mid','8-1':'mid','9-0':'mid','9-2':'mid','9-3':'mid'
+  '6-0':'near','6-2':'near','6-3':'near','6-4':'near','6-5':'near','6-6':'near','11-1':'near',
+  '1-1':'mid','6-1':'mid','8-1':'mid','9-0':'mid','9-2':'mid','9-3':'mid','9-4':'mid','9-5':'mid','9-6':'mid'
 }
 function classicShot(p,i) {
   const key=p.id.slice(4)+'-'+i

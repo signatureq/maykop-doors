@@ -321,6 +321,40 @@ footer {background:#302820;color:var(--paper)}
   .hero-copy h1 {font-size:7.7vw}
   .category-bar a {padding:0 4px;gap:6px;font-size:12px}
 }
+/* Промобаннер. Фотография, тексты и кнопки остаются независимыми. */
+.promo-scene:after {
+  background:linear-gradient(90deg,rgba(26,16,10,.76),rgba(30,18,8,.36) 32%,transparent 55%),
+             linear-gradient(0deg,#21150966,transparent 23%)
+}
+.hero-copy.promo {
+  left:var(--gutter);width:38%;padding:0;background:none;color:white;
+  text-shadow:0 2px 20px #25130730
+}
+.promo .ribbon {display:block;position:static;padding:0;transform:none;margin-bottom:20px;color:white;background:none;font-size:clamp(11px,1vw,17px);letter-spacing:.18em}
+.promo h1 {font-size:clamp(58px,6.45vw,135px);letter-spacing:.01em}
+.promo p {color:white;font-size:clamp(15px,1.22vw,22px);max-width:23em;margin:20px 0 32px}
+.promo .btn {background:var(--paper);color:var(--walnut)}
+.promo .btn:hover {background:#e8dfd1}
+.promo .all-link {color:white;border-color:#fff9}
+@media(min-width:721px) and (max-width:1024px){
+  .hero-copy.promo {width:44%}
+  .promo .hero-actions {gap:14px}
+}
+@media(max-width:720px){
+  .hero:has(.promo) {--scene:clamp(485px,79svh,870px)}
+  .promo-scene:after {
+    background:linear-gradient(190deg,#1c130dc2 0%,#20150ea1 24%,transparent 60%),
+               linear-gradient(0deg,#1b130cab,transparent 20%)
+  }
+  .hero-copy.promo {position:absolute;inset:8% var(--gutter) auto auto;text-align:right;width:90%;transform:none}
+  .promo .ribbon {font-size:10px;margin-bottom:10px}
+  .promo h1 {font-size:clamp(42px,12.7vw,72px);line-height:1}
+  .promo p {font-size:clamp(13px,3.55vw,16px);line-height:1.55;max-width:21em;margin:12px 0 20px auto;text-wrap:pretty}
+  .promo .hero-actions {justify-content:flex-end;gap:15px;margin-right:0}
+  .promo .hero-actions .btn {flex:none;padding:0 14px;min-height:43px;gap:8px;font-size:12px}
+  .promo .hero-actions .all-link {min-height:0;border-width:0 0 1px;padding:0;font-size:12px}
+  .hero:has(.promo)+.category-bar {margin-top:0;border-top:none}
+}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }

@@ -28,8 +28,8 @@
 .btn:active,.round:not(:disabled):active {transform:scale(.975)}
 .rail-tools .round:disabled:hover {color:inherit;background:none}
 .interiors a:hover svg {transform:translate(2px,-2px)}
-.mosaic button:hover span,.zoom:hover span {transform:scale(1.08)}
-.mosaic button span,.zoom span {transition:transform .4s var(--ease)}
+.mosaic button:hover span,.zoom:hover>span:last-child {transform:scale(1.08)}
+.mosaic button span,.zoom>span:last-child {transition:transform .4s var(--ease)}
 @media(prefers-reduced-motion:reduce) {
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) {animation:none!important}
   .look,.card-photo img,.collection-photo img,.interior-frame img {transform:none!important}

@@ -14,12 +14,11 @@ function matches(p,query) {
   const index = normalize(values.join(' '))
   return query.split(/\s+/).every(word => index.includes(normalize(word)))
 }
-const finishPhoto = id => door('finish',id)
 function colorOrder(p) {
   const first={'standart-1':28,'standart-2':21,'standart-3':28,'standart-4':23,'standart-5':24,'standart-6':21,'standart-7':22,
     'standart-8':25,'standart-9':27,'standart-10':26,'laconium-3':19,'oak-2':5,'oak-3':9,'oak-7':7,'oak-9':11,
     'oak-13':5,'imperial-5':7,'imperial-6':9,'imperial-7':5,'europea-3':9,'europea-4':9,'europea-6':9}
-  return [first[p.id],8,9,5,7,17,19,20,16,21,24,22,27,...p.colors].filter((v,i,a)=>p.colors.includes(v)&&a.indexOf(v)===i)
+  return [...photoOrder(p),first[p.id],8,9,5,7,17,19,20,16,21,24,22,27,...p.colors].filter((v,i,a)=>p.colors.includes(v)&&a.indexOf(v)===i)
 }
 function productCard(p) {
   const colors = colorOrder(p)
@@ -173,9 +172,8 @@ function productPage(p) {
         <div class="detail-title"><h1>${p.name}</h1>${favoriteButton(p.id)}</div>
         <p>${short}.</p>
         ${colors.length?`<div class="finishes">
-          <div class="finish-label">Отделка <button data-sample>Все образцы ${icon('expand',14)}</button></div>
-          <div class="swatches">${colors.map(n=>`<button data-color="${n}" aria-pressed="false" aria-label="${finishes[n]}" title="${finishes[n]}"><img src="${finishPhoto(n)}" alt=""></button>`).join('')}</div>
-          <button class="sample-preview" data-sample hidden></button>
+          <div class="finish-label">Отделка <span class="finish-choice" aria-live="polite"></span><button data-sample>Все образцы ${icon('expand',14)}</button></div>
+          ${finishChoices(p)}
         </div>`:''}
         ${priceBlock(p)}
         ${storeLink}
@@ -187,12 +185,4 @@ function productPage(p) {
       </div>
     </section>
     <section class="block related"><h2>Из этой коллекции</h2>${productGrid(related)}</section></div>`
-}
-function selectColor(p,n) {
-  $$('[data-color]').forEach(btn=>btn.setAttribute('aria-pressed', Number(btn.dataset.color)===n))
-  $('[data-sample]').innerHTML=finishes[n]+' '+icon('expand',14)
-  const preview=$('.sample-preview')
-  preview.hidden=false
-  preview.innerHTML=`<img src="${finishPhoto(n)}" alt="${finishes[n]}"><span>Увеличить образец ${icon('expand',15)}</span>`
-  revealPhoto($('img',preview))
 }

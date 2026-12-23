@@ -1,6 +1,8 @@
 const slides = [
-  { image:'hero', title:['Двери из','массива'], series:'europea', item:'europea-7',
-    copy:'Межкомнатные двери из кавказского дуба с отделкой натуральным шпоном.', caption:'Натуральный шпон', position:'51%' },
+  // Рекламный слайд. Замените фото в assets/photos, тексты и ссылку кнопки.
+  { promo:'Двери из массива', image:'hero', title:['Europea'], series:'europea', item:'europea-7',
+    copy:'Межкомнатные двери из кавказского дуба с отделкой натуральным шпоном.',
+    action:'Смотреть коллекцию', link:'#catalog?series=europea', caption:'Натуральный шпон', position:'51%' },
   { image:'enamel', title:['Двери','в эмали'], series:'laconium', item:'laconium-4',
     copy:'Матовая эмаль и тонкий рельеф филёнок на полотне из массива бука.',caption:'Бук в эмали',position:'58%' },
   { image:'entry', title:['Входные','двери'], series:'entrance', item:'entrance-6',
@@ -57,12 +59,12 @@ function scrollRail(direction) {
 function slideInfo(s) {
   const product=productById(s.item)
   const partitions=s.series==='partitions'
-  const url=partitions?'#catalog?type=partitions':'#catalog?series='+s.series
-  return `<article class="hero-copy">
-    <span class="ribbon">${partitions?'Раздвижные перегородки':'Коллекция '+collections[s.series][0]}</span>
+  const url=s.link||(partitions?'#catalog?type=partitions':'#catalog?series='+s.series)
+  return `<article class="hero-copy${s.promo?' promo':''}">
+    <span class="ribbon">${s.promo||(partitions?'Раздвижные перегородки':'Коллекция '+collections[s.series][0])}</span>
     <h1>${s.title.map(line=>`<span><b>${line}</b></span>`).join(' ')}</h1>
     <p>${s.copy}</p>
-    <div class="hero-actions"><a class="btn" href="${url}">${partitions?'Все перегородки':'Смотреть коллекцию'} ${icon('arrow',23)}</a>
+    <div class="hero-actions"><a class="btn" href="${url}">${s.action||(partitions?'Все перегородки':'Смотреть коллекцию')} ${icon('arrow',23)}</a>
       <a class="all-link" href="#catalog">Весь каталог</a></div>
   </article>
   <a class="featured" href="#product/${s.item}" aria-label="Смотреть модель ${product.name}">
@@ -71,7 +73,7 @@ function slideInfo(s) {
   </a>`
 }
 function scene(s) {
-  return `<a class="hero-scene scene-${s.image}" aria-label="Открыть ${collections[s.series][0]}" href="${s.series==='partitions'?'#catalog?type=partitions':'#catalog?series='+s.series}" tabindex="-1">
+  return `<a class="hero-scene scene-${s.image}${s.promo?' promo-scene':''}" aria-label="Открыть ${collections[s.series][0]}" href="${s.link||(s.series==='partitions'?'#catalog?type=partitions':'#catalog?series='+s.series)}" tabindex="-1">
     <img fetchpriority="high" src="${photo(s.image)}" style="object-position:${s.position}" alt="">
   </a>`
 }

@@ -27,17 +27,17 @@
 .frame-picker button[aria-pressed=false]:hover {background:var(--stone)}
 .frame-picker [aria-pressed=true] {color:var(--paper);background:var(--walnut)}
 .catalog.classic .card-photo,.product.classic .zoom img {aspect-ratio:3/4}
-:is(.card-photo,.collection-photo,.zoom) img[data-classic] {
+:is(.card-photo,.collection-photo,.zoom) [data-classic] {
   transition:scale .55s var(--ease),translate .55s var(--ease),transform .85s var(--ease)
 }
 img[data-classic=mid] {--crop:1.115;--offset:-1.65%}
 img[data-classic=near] {--crop:1.025;--offset:-1.3%}
-body:not(.whole-frame) :is(.card-photo,.collection-photo,.zoom) img[data-classic] {
+body:not(.whole-frame) :is(.card-photo,.collection-photo,.zoom) [data-classic] {
   scale:var(--crop,1.19);translate:0 var(--offset,-3.6%)
 }
 .classic .card-photo .look {left:10px;bottom:10px;padding:7px 10px}
 @media(prefers-reduced-motion:reduce) {
-  :is(.card-photo,.collection-photo,.zoom) img[data-classic] {transition:none}
+  :is(.card-photo,.collection-photo,.zoom) [data-classic] {transition:none}
 }
 .pagination:not(:empty) {text-align:center;margin-top:45px}
 .products {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:46px var(--gap);margin-top:32px}
@@ -76,14 +76,42 @@ body:not(.whole-frame) :is(.card-photo,.collection-photo,.zoom) img[data-classic
 .pictures {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .zoom {position:relative;background:var(--stone);cursor:zoom-in;display:block;overflow:hidden}
 .zoom img {width:100%;aspect-ratio:2/3;height:100%}
-.zoom span {position:absolute;bottom:14px;right:14px;background:#f7f5f0dd;display:grid;place-items:center;width:34px;height:34px;border-radius:50%}
-.zoom:hover span {background:white}
+.zoom>span:last-child {position:absolute;bottom:14px;right:14px;background:#f7f5f0dd;display:grid;place-items:center;width:34px;height:34px;border-radius:50%}
+.zoom:hover>span:last-child {background:white}
 .pictures.single {grid-template-columns:1fr}
 .pictures.single img {max-height:70svh;object-fit:contain}
 .landscape .zoom img {aspect-ratio:4/3}
-.sample-preview {width:100%;display:flex;align-items:center;margin-top:18px;gap:14px;font-size:13px}
-.sample-preview img {width:78px;height:60px}
-.sample-preview span {display:flex;align-items:center;gap:8px}
+.finish-choice {font-weight:450;color:var(--muted)}
+.finish-choice:empty {display:none}
+.finish-label {flex-wrap:wrap}
+.finish-label button {margin-left:auto}
+.more-tones {margin-top:14px;border:none!important}
+.more-tones summary {justify-content:start;padding:4px 0;font-size:13px;color:var(--muted)}
+.swatches [data-color="34"] {overflow:hidden}
+.swatches [data-color="34"] img,.product-card img[title="Орех с патиной"] {object-fit:none;object-position:55% 41%}
+.fit-art,.consult-finish,.render-window {display:block;position:relative;overflow:hidden}
+.render-window,.fit-art>img,.consult-finish>img {width:100%;height:100%}
+.render-window {aspect-ratio:2/3}
+.classic .render-window {aspect-ratio:3/4}
+.render-window.wide-render {aspect-ratio:4/3}
+.render-window img {display:block;width:100%;height:100%;object-fit:fill!important}
+.consult-finish {width:100px;height:140px}
+#fitting {inset:0;margin:auto;padding:16px 22px 22px;width:min(510px,100%);max-height:100dvh;overscroll-behavior:contain}
+#fitting[open] {display:flex;flex-direction:column;gap:13px}
+.fit-head {display:flex;justify-content:space-between;align-items:center}
+.fit-head h2 {font-size:30px}
+.fit-art {width:min(100%,40dvh);aspect-ratio:3/4;align-self:center;flex:none}
+.fit-art .wide-render,.consult-finish .wide-render {width:auto;height:100%;position:absolute;left:50%;transform:translateX(-25%)}
+.landscape .zoom:has(.wide-render) {aspect-ratio:2/3;width:min(100%,46svh);justify-self:center}
+.landscape .zoom .wide-render {position:absolute;inset:0 auto auto 0;width:auto;height:100%}
+.landscape .zoom .wide-render img {max-height:none;aspect-ratio:4/3}
+.fit-art .render-window:not([data-classic],.wide-render) {width:auto;height:100%;margin:auto}
+.fit-name {font-size:14px;font-weight:550;text-align:center}
+.fit-tones .swatches {justify-content:center;gap:11px 13px;margin:4px}
+.fit-tones .more-tones summary {justify-content:center}
+.fit-tones {overflow:auto;min-height:84px;padding:3px}
+#fitting .btn {width:100%;min-height:44px}
+@media(max-height:700px){.fit-art {width:min(100%,33dvh)}}
 .series {font-size:12px;letter-spacing:.13em;color:#735d45;text-transform:uppercase;font-weight:600}
 .detail-title {align-items:center;margin:10px 0 12px}
 .detail-title h1 {font-size:clamp(40px,4.2vw,80px)}
@@ -126,7 +154,7 @@ details[open] summary svg {transform:rotate(45deg)}
   .product-meta {display:grid;gap:7px}
 }
 @media(max-width:880px){
-  .product.classic:has(.zoom:first-child img:not([data-classic])) .frame-picker {visibility:hidden}
+  .product.classic:has(.zoom:first-child:not(:has([data-classic]))) .frame-picker {visibility:hidden}
   .products {grid-template-columns:repeat(2,minmax(0,1fr))}
   .filters {gap:0 17px}
   .filter {gap:5px;font-size:13px}
